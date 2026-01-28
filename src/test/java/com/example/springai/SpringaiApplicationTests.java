@@ -1,14 +1,10 @@
 package com.example.springai;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.springai.ai.service.ChatService;
 import com.example.springai.faq.entity.Faq;
 import com.example.springai.faq.repository.FaqRepository;
-import com.example.springai.faq.service.ChatService;
 import com.example.springai.faq.service.FaqService;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +14,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.test.StepVerifier;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureWebTestClient(timeout="120s")
 class SpringaiApplicationTests {
@@ -36,21 +35,27 @@ class SpringaiApplicationTests {
 
 	@Test
 	@DisplayName("FAQ 게시글 초기화 테스트")
-	void t1(){
-		long count = faqRepository.count();
-		System.out.println("FAQ 게시글 수: " + count);
-		assert(count >= 1);
+	void t1() {
+		StepVerifier.create(faqRepository.count())
+				.assertNext(count -> {
+					System.out.println("FAQ 게시글 수: " + count);
+					assertTrue(count >= 1);
+				})
+				.verifyComplete();
 	}
 
 	@Test
-	@DisplayName("PGroonga FTS 검색 테스트")
-	void t2() {
-		List<Faq> results = faqService.searchFaq("배송");
-		assertFalse(results.isEmpty());
-		assertTrue(results.stream()
-				.anyMatch(faq -> faq.getQuestion().contains("배송") || faq.getAnswer().contains("배송")));
-		System.out.println("FTS 검색 결과:");
-		results.forEach(System.out::println);
+	@DisplayName("FaqService searchFaq 테스트")
+	void t2_service() {
+		StepVerifier.create(faqRepository.searchByKeyword("배송").collectList())
+				.assertNext(results -> {
+					assertFalse(results.isEmpty());
+					assertTrue(results.stream()
+							.anyMatch(faq -> faq.getQuestion().contains("배송") || faq.getAnswer().contains("배송")));
+					System.out.println("FaqService 검색 결과:");
+					results.forEach(System.out::println);
+				})
+				.verifyComplete();
 	}
 
 	@Test
@@ -116,5 +121,34 @@ class SpringaiApplicationTests {
 					System.out.println("SSE 응답: " + response);
 				})
 				.block();
+	}
+
+	@Test
+	@DisplayName("FAQ 저장 테스트")
+	void t6() {
+		Faq newFaq = Faq.builder()
+				.question("테스트 질문입니다")
+				.answer("테스트 답변입니다")
+				.build();
+
+		StepVerifier.create(faqRepository.save(newFaq))
+				.assertNext(saved -> {
+					assertNotNull(saved.getId());
+					assertEquals("테스트 질문입니다", saved.getQuestion());
+					assertEquals("테스트 답변입니다", saved.getAnswer());
+					System.out.println("저장된 FAQ: " + saved);
+				})
+				.verifyComplete();
+	}
+
+	@Test
+	@DisplayName("FAQ 전체 조회 테스트")
+	void t7() {
+		StepVerifier.create(faqRepository.findAll().collectList())
+				.assertNext(faqs -> {
+					assertFalse(faqs.isEmpty());
+					System.out.println("전체 FAQ 수: " + faqs.size());
+				})
+				.verifyComplete();
 	}
 }

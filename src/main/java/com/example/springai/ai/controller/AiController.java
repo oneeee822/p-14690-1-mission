@@ -1,6 +1,6 @@
-package com.example.springai.faq.controller;
+package com.example.springai.ai.controller;
 
-import com.example.springai.faq.service.ChatService;
+import com.example.springai.ai.service.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

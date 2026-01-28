@@ -1,4 +1,4 @@
-package com.example.springai.faq.global.config;
+package com.example.springai.global.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;

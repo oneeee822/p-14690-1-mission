@@ -1,16 +1,14 @@
 package com.example.springai.faq.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Entity
+@Table("faq")
 @Data
 @Builder
 @NoArgsConstructor
@@ -18,12 +16,11 @@ import lombok.NoArgsConstructor;
 public class Faq {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column(nullable = false, length = 500)
+  @Column("question")
   private String question;
 
-  @Column(nullable = false, length = 2000)
+  @Column("answer")
   private String answer;
 }

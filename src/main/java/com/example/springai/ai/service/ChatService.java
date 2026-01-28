@@ -1,5 +1,6 @@
-package com.example.springai.faq.service;
+package com.example.springai.ai.service;
 
+import com.example.springai.faq.service.FaqService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.beans.factory.annotation.Autowired;
