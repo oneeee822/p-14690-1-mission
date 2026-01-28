@@ -4,9 +4,9 @@ spring:
   config:
     import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DATABASE_NAME}
-    username: ${DATABASE_USERNAME}
-    password: ${DATABASE_PASSWORD}
+    url: jdbc:postgresql://localhost:5432/${DATABASE_NAME:faqdb}
+    username: ${DATABASE_USERNAME:faq}
+    password: ${DATABASE_PASSWORD:faq123}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -17,4 +17,4 @@ spring:
         show_sql: true
   ai:
     openai:
-      api-key: ${OPENAI_API_KEY:empty}
+      api-key: ${OPENAI_API_KEY}

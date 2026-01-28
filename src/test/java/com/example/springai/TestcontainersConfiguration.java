@@ -9,19 +9,23 @@ import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
-  @Value("${DATABASE_USERNAME:faq}")
+  @Value("${DATABASE_USERNAME}")
   private String username;
-  @Value("${DATABASE_PASSWORD:faq123}")
-  private String password;
-  @Value("${DATABASE_NAME:faqdb}")
+  @Value("${DATABASE_NAME}")
   private String databaseName;
+  @Value("${DATABASE_PASSWORD}")
+  private String password;
+
 
   @Bean
   @ServiceConnection
   PostgreSQLContainer postgresContainer() {
-    return new PostgreSQLContainer(DockerImageName.parse("groonga/pgroonga:latest-alpine-18-slim"))
+    return new PostgreSQLContainer(DockerImageName
+        .parse("groonga/pgroonga:latest-alpine-18-slim")
+        .asCompatibleSubstituteFor("postgres"))
+        .withDatabaseName(databaseName)
         .withUsername(username)
         .withPassword(password)
-        .withDatabaseName(databaseName);
+        .withInitScript("init-pgroonga.sql");
   }
 }

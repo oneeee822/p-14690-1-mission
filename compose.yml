@@ -4,9 +4,9 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: ${DATABASE_NAME:-faqdb}
-      POSTGRES_USER: ${DATABASE_USERNAME:-faq}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-faq123}
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
